@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Critical Water in Sterilisation</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Configuration using brand colours -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#532A8C',     /* Dark Purple */
+                            muted: '#9D8ABB',    /* Muted Purple */
+                            green: '#7ABF49',    /* Vibrant Green */
+                            greenLight: '#96BF78',/* Muted Green */
+                            light: '#F2F2F2',    /* Off-white */
+                            lavender: '#C3ACE8'  /* Light Purple */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar for left navigation if it gets too long */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F2F2F2; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #C3ACE8; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #9D8ABB; 
+        }
+    </style>
+</head>
+<body class="bg-brand-light min-h-screen text-gray-800 font-sans p-4 md:p-8 flex items-center justify-center">
+
+    <main class="max-w-6xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-5/12 lg:w-1/3 bg-white border-r border-gray-100 flex flex-col">
+            <div class="p-4 md:p-6 bg-brand-dark text-white rounded-br-3xl relative overflow-hidden">
+                <!-- Decorative Circle -->
+                <div class="absolute -top-12 -right-12 w-32 h-32 bg-brand-lavender opacity-20 rounded-full"></div>
+                
+                <h1 class="text-lg md:text-xl font-bold leading-tight relative z-10">
+                    The Impact of Failing to Use <span class="text-brand-green">Critical Water</span>
+                </h1>
+                <p class="mt-2 text-brand-lavender text-xs md:text-sm leading-relaxed relative z-10">
+                    Using tap water or impure water can have significant clinical and technical consequences for your sterilisation equipment.
+                </p>
+            </div>
+
+            <!-- Interactive Tab List -->
+            <nav id="tab-list" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1 pb-4">
+                <!-- Tabs are generated via JavaScript -->
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <section class="w-full md:w-7/12 lg:w-2/3 p-5 md:p-6 relative flex flex-col justify-center min-h-[250px] bg-gradient-to-br from-white to-brand-light/50">
+            <!-- Decorative Icon Background -->
+            <div class="absolute top-6 right-6 text-brand-light opacity-50 pointer-events-none">
+                <i data-lucide="droplet" class="w-32 h-32 md:w-48 md:h-48"></i>
+            </div>
+
+            <!-- Content Container -->
+            <div id="content-container" class="relative z-10 max-w-2xl fade-in">
+                <!-- Content injected via JS -->
+            </div>
+            
+        </section>
+    </main>
+
+    <script>
+        // Data for the interactive elements
+        const waterData = [
+            {
+                id: 'scaling',
+                title: 'Scaling',
+                icon: 'snowflake',
+                description: '<strong>Tap water causes mineral "scaling"</strong> (a white, crusty buildup) on heating elements and internal sensors. This acts as an insulator, resulting in inaccurate temperature readings during a cycle and eventually burning out the heating elements, which compromises the sterilisation process.',
+                imageKeyword: 'mineral buildup'
+            },
+            {
+                id: 'instrument-damage',
+                title: 'Instrument Damage',
+                icon: 'scissors',
+                description: 'Impure water causes <strong>pitting, spotting, and corrosion</strong> on stainless steel Reusable Medical Devices (RMDs), significantly shortening their safe clinical lifespan.',
+                imageKeyword: 'stainless steel surgical instruments'
+            },
+            {
+                id: 'maintenance',
+                title: 'Maintenance & Monitoring',
+                icon: 'activity',
+                description: 'Most modern Class B sterilisers are equipped with <strong>"smart" monitoring systems</strong> to protect the machine. These include built-in conductivity meters that measure the electrical purity of the water in the reservoir. Because pure water has very low conductivity, any detection of high conductivity indicates contaminated water.'
+            },
+            {
+                id: 'error-triggers',
+                title: 'Error Triggers',
+                icon: 'alert-triangle',
+                description: 'If water quality falls below a set threshold (too many impurities), the steriliser will <strong>trigger an Error Code</strong> and may prevent a cycle from starting. This safety feature protects internal valves and the vacuum pump from damage.',
+                imageKeyword: 'alert machinery'
+            },
+            {
+                id: 'water-reservoirs',
+                title: 'Water Reservoirs',
+                icon: 'container',
+                description: 'These must be emptied and cleaned regularly (at least weekly) to prevent the growth of <strong>biofilm</strong>—a slimy layer of bacteria that can thrive even in distilled water tanks if left stagnant.',
+                imageKeyword: 'water tank lab'
+            }
+        ];
+
+        let activeTab = waterData[0].id;
+
+        function renderTabs() {
+            const tabList = document.getElementById('tab-list');
+            tabList.innerHTML = '';
+
+            waterData.forEach(item => {
+                const isActive = item.id === activeTab;
+                
+                // Button styling based on active state
+                const baseClasses = "w-full text-left px-3 py-2 md:px-4 md:py-3 rounded-xl transition-all duration-300 flex items-center gap-3 group border-2 outline-none focus:ring-2 focus:ring-brand-dark focus:ring-offset-2";
+                const activeClasses = isActive 
+                    ? "bg-brand-lavender/30 border-brand-dark shadow-sm" 
+                    : "bg-transparent border-transparent hover:bg-brand-light text-gray-600 hover:text-brand-dark";
+                
+                const iconBaseClasses = "w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center transition-colors duration-300 shrink-0";
+                const iconActiveClasses = isActive
+                    ? "bg-brand-dark text-white shadow-md"
+                    : "bg-brand-light text-brand-muted group-hover:bg-brand-lavender group-hover:text-brand-dark";
+
+                const button = document.createElement('button');
+                button.className = `${baseClasses} ${activeClasses}`;
+                button.onclick = () => selectTab(item.id);
+                button.setAttribute('aria-selected', isActive);
+
+                button.innerHTML = `
+                    <div class="${iconBaseClasses} ${iconActiveClasses}">
+                        <i data-lucide="${item.icon}" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm md:text-base font-semibold ${isActive ? 'text-brand-dark' : ''}">${item.title}</h3>
+                    </div>
+                    ${isActive ? `<div class="ml-auto w-1.5 h-5 md:h-6 bg-brand-green rounded-full"></div>` : ''}
+                `;
+                
+                tabList.appendChild(button);
+            });
+            
+            // Re-initialize Lucide icons for the new elements
+            lucide.createIcons();
+        }
+
+        function renderContent() {
+            const container = document.getElementById('content-container');
+            const activeData = waterData.find(item => item.id === activeTab);
+            
+            // Remove animation class to restart it
+            container.classList.remove('fade-in');
+            
+            // Force reflow
+            void container.offsetWidth; 
+
+            container.innerHTML = `
+                <div class="inline-flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl bg-brand-green/10 text-brand-green mb-3 border border-brand-green/20">
+                    <i data-lucide="${activeData.icon}" class="w-5 h-5 md:w-6 md:h-6"></i>
+                </div>
+                
+                <h2 class="text-xl md:text-2xl font-bold text-brand-dark mb-2">
+                    ${activeData.title}
+                </h2>
+                
+                <div class="w-10 h-1 bg-brand-greenLight rounded-full mb-3"></div>
+                
+                <p class="text-sm md:text-base text-gray-700 leading-relaxed">
+                    ${activeData.description}
+                </p>
+            `;
+
+            // Add animation class back
+            container.classList.add('fade-in');
+            
+            // Re-initialize Lucide icons for the content
+            lucide.createIcons();
+        }
+
+        function selectTab(id) {
+            if (activeTab === id) return; // Don't re-render if clicking the same tab
+            activeTab = id;
+            renderTabs();
+            renderContent();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTabs();
+            renderContent();
+        });
+    </script>
+</body>
+</html>
